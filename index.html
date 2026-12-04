@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DentalHub · Inventory & Price Manager</title>
+<style>
+:root{--navy:#142846;--blue:#2563eb;--bg:#f3f6fb;--line:#e2e8f0;--muted:#64748b;--ink:#172033;--green:#16834a;--amber:#a16207;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Inter,system-ui,Segoe UI,Arial;color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:19px;letter-spacing:.3px}.sub{font-size:12px;color:#cbd5e1}
+main{max-width:1450px;margin:auto;padding:20px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:17px}
+nav,.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:13px}
+nav{padding:9px;height:max-content;position:sticky;top:12px}nav button{width:100%;display:block;text-align:left;padding:11px;border:0;border-radius:8px;background:#fff;color:#334155;cursor:pointer;margin:2px 0}
+nav button.active,nav button:hover{background:#eaf1ff;color:#1d4ed8;font-weight:700}
+.panel{padding:19px;min-width:0}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.stat{padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:4px}
+button{cursor:pointer;font:inherit}.primary{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 13px;font-weight:650}.secondary{background:#fff;color:#334155;border:1px solid var(--line);border-radius:8px;padding:9px 12px}.dangerbtn{background:#fff;color:var(--red);border:1px solid #fecaca;border-radius:8px;padding:8px 10px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input,select,textarea{padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--ink);font:inherit;min-width:0}input:focus,select:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:#60a5fa}.search{width:min(340px,100%)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted);background:#f8fafc;letter-spacing:.3px}tbody tr:hover{background:#fafcff}
+.pill{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;background:#e8f7ee;color:var(--green)}.low{background:#fff4df;color:var(--amber)}.zero{background:#feecec;color:var(--red)}
+.note{background:#eff6ff;border:1px solid #bfdbfe;padding:12px;border-radius:9px;color:#1e40af;margin:12px 0}.warn{background:#fff8e7;border:1px solid #f5d68a;color:#854d0e}
+.empty{padding:28px;text-align:center;color:var(--muted)}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:600}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field.full{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:#0f172a88;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.dialog{background:#fff;border-radius:14px;padding:20px;width:min(650px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0f172a33}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modalhead h2{margin:0}.formactions{display:flex;gap:8px;margin-top:17px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.metric{font-weight:700}.right{text-align:right}.history{max-height:360px;overflow:auto}
+@media(max-width:850px){.layout{grid-template-columns:1fr}nav{position:static;display:grid;grid-template-columns:repeat(3,1fr)}nav button{font-size:12px;padding:9px}.stats{grid-template-columns:repeat(2,1fr)}main{padding:12px}.panel{padding:13px}}
+@media(max-width:520px){nav{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:8px}.stat{padding:10px}.stat strong{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">▣ DENTALHUB ERP</div><div class="sub">Inventory & Price Manager · Dental / Medical Supplies</div></div><div class="sub">Interactive prototype v1.2 · Demo data stored in this browser</div></header>
+<main><div class="layout">
+<nav id="nav">
+<button class="active" data-page="Dashboard">▦ Dashboard</button>
+<button data-page="Products">▣ Product Master</button>
+<button data-page="Inventory">▤ Inventory</button>
+<button data-page="Prices">＄ Price Manager</button>
+<button data-page="Movements">↕ Stock Movements</button>
+<button data-page="Suppliers">♧ Suppliers</button>
+<button data-page="Import">⇧ Import / Export</button>
+</nav>
+<section class="panel"><div id="content"></div></section>
+</div></main>
+
+<div class="modal" id="productModal"><div class="dialog">
+<div class="modalhead"><h2 id="productTitle">Add Product</h2><button class="secondary" onclick="closeModal('productModal')">Close</button></div>
+<form id="productForm"><div class="formgrid">
+<div class="field"><label>ITEM CODE *</label><input name="code" required></div>
+<div class="field"><label>BRAND</label><input name="brand"></div>
+<div class="field full"><label>ITEM DESCRIPTION *</label><input name="description" required></div>
+<div class="field"><label>CATEGORY</label><input name="category" placeholder="e.g. Instrument / Material"></div>
+<div class="field"><label>SUPPLIER</label><input name="supplier"></div>
+<div class="field"><label>COST PRICE (SGD)</label><input name="cost" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>SELLING PRICE (SGD)</label><input name="price" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>STOCK BALANCE</label><input name="stock" type="number" min="0" step="1" value="0"></div>
+<div class="field"><label>REORDER LEVEL</label><input name="reorder" type="number" min="0" step="1" value="5"></div>
+<div class="field"><label>LOCATION / WAREHOUSE</label><input name="warehouse" value="Main Warehouse"></div>
+<div class="field"><label>STATUS</label><select name="active"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+</div><div class="formactions"><button class="primary" type="submit">Save Product</button><button class="secondary" type="button" onclick="closeModal('productModal')">Cancel</button></div></form>
+</div></div>
+
+<div class="modal" id="stockModal"><div class="dialog">
+<div class="modalhead"><h2>Adjust Stock</h2><button class="secondary" onclick="closeModal('stockModal')">Close</button></div>
+<form id="stockForm"><div class="formgrid">
+<div class="field full"><label>ITEM</label><input name="code" readonly></div>
+<div class="field"><label>TRANSACTION TYPE</label><select name="type"><option value="IN">Stock In</option><option value="OUT">Stock Out</option><option value="ADJUST">Adjustment (set balance)</option></select></div>
+<div class="field"><label>QUANTITY</label><input name="qty" type="number" min="0" step="1" required></div>
+<div class="field"><label>REFERENCE / DO NO.</label><input name="reference" placeholder="Optional"></div>
+<div class="field"><label>DATE</label><input name="date" type="date" required></div>
+<div class="field full"><label>REMARKS</label><textarea name="remarks" rows="2"></textarea></div>
+</div><div class="formactions"><button class="primary" type="submit">Save Stock Movement</button></div></form>
+</div></div>
+
+<div class="modal" id="priceModal"><div class="dialog">
+<div class="modalhead"><h2>Update Selling Price</h2><button class="secondary" onclick="closeModal('priceModal')">Close</button></div>
+<form id="priceForm"><div class="formgrid">
+<div class="field full"><label>ITEM</label><input name="code" readonly></div>
+<div class="field"><label>OLD SELLING PRICE</label><input name="old" readonly></div>
+<div class="field"><label>NEW SELLING PRICE (SGD)</label><input name="price" type="number" min="0" step=".01" required></div>
+<div class="field"><label>EFFECTIVE DATE</label><input name="date" type="date" required></div>
+<div class="field"><label>UPDATED BY</label><input name="by" value="Office Admin" required></div>
+<div class="field full"><label>REASON / NOTES</label><textarea name="reason" rows="2" placeholder="e.g. Supplier price revision"></textarea></div>
+</div><div class="formactions"><button class="primary" type="submit">Save Price & History</button></div></form>
+</div></div>
+
+<script>
+const today=()=>new Date().toISOString().slice(0,10);
+const seed=[
+{code:"HF-001",description:"Dental Instrument A",brand:"Hu-Friedy",category:"Instrument",supplier:"Demo Supplier",cost:28.00,price:45.00,stock:120,reorder:10,warehouse:"Main Warehouse",active:true},
+{code:"HF-002",description:"Dental Instrument B",brand:"Hu-Friedy",category:"Instrument",supplier:"Demo Supplier",cost:42.00,price:68.00,stock:8,reorder:10,warehouse:"Main Warehouse",active:true},
+{code:"SDI-003",description:"Restorative Material C",brand:"SDI",category:"Restorative",supplier:"Supplier B",cost:18.50,price:32.50,stock:56,reorder:10,warehouse:"Main Warehouse",active:true},
+{code:"HW-004",description:"Dental Hand Instrument D",brand:"Hager & Werken",category:"Instrument",supplier:"Supplier C",cost:57,price:89,stock:0,reorder:5,warehouse:"Main Warehouse",active:true},
+{code:"PM-005",description:"Prophylaxis Paste",brand:"Premium",category:"Consumable",supplier:"Supplier B",cost:9.2,price:16.5,stock:34,reorder:8,warehouse:"Main Warehouse",active:true}
+];
+let products=JSON.parse(localStorage.getItem("dh_products_v12")||"null")||seed;
+let movements=JSON.parse(localStorage.getItem("dh_movements_v12")||"[]");
+let priceHistory=JSON.parse(localStorage.getItem("dh_price_history_v12")||"[]");
+let page="Dashboard",editingCode=null;
+const save=()=>{localStorage.setItem("dh_products_v12",JSON.stringify(products));localStorage.setItem("dh_movements_v12",JSON.stringify(movements));localStorage.setItem("dh_price_history_v12",JSON.stringify(priceHistory))};
+const money=n=>"S$"+Number(n||0).toFixed(2);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function go(p){page=p;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));render()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function closeModal(id){document.getElementById(id).style.display="none"}
+function status(p){return Number(p.stock)===0?'<span class="pill zero">Out of stock</span>':Number(p.stock)<=Number(p.reorder)?'<span class="pill low">Low stock</span>':'<span class="pill">In stock</span>'}
+function productTable(arr,mode="products"){
+ if(!arr.length)return '<div class="empty">No matching records</div>';
+ return `<div class="tablewrap"><table><thead><tr><th>ITEM CODE</th><th>ITEM DESCRIPTION</th><th>BRAND</th><th>COST PRICE</th><th>SELLING PRICE</th><th>STOCK</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>${arr.map(p=>`<tr><td><b>${esc(p.code)}</b></td><td>${esc(p.description)}</td><td>${esc(p.brand||"—")}</td><td>${money(p.cost)}</td><td><b>${money(p.price)}</b></td><td>${p.stock}</td><td>${status(p)}</td><td><div class="tools"><button class="secondary" onclick="editProduct('${encodeURIComponent(p.code)}')">Edit</button><button class="secondary" onclick="openStock('${encodeURIComponent(p.code)}')">Stock</button><button class="secondary" onclick="openPrice('${encodeURIComponent(p.code)}')">Price</button></div></td></tr>`).join("")}</tbody></table></div>`;
+}
+function render(){
+ const c=document.getElementById("content");
+ if(page==="Dashboard"){
+ const low=products.filter(p=>Number(p.stock)<=Number(p.reorder));
+ c.innerHTML=`<div class="topline"><div><h1>Inventory & Price Dashboard</h1><div class="muted small">Company product and stock overview</div></div><button class="primary" onclick="openProduct()">＋ Add Product</button></div>
+ <div class="stats"><div class="stat"><small>Total active products</small><strong>${products.filter(p=>p.active!==false).length}</strong></div><div class="stat"><small>Total stock units</small><strong>${products.reduce((a,p)=>a+Number(p.stock||0),0).toLocaleString()}</strong></div><div class="stat"><small>Low stock items</small><strong>${products.filter(p=>p.stock>0&&p.stock<=p.reorder).length}</strong></div><div class="stat"><small>Out of stock</small><strong>${products.filter(p=>p.stock===0).length}</strong></div></div>
+ <div class="note warn">Prototype mode: data is saved in this browser only. It is not yet a shared multi-user database and is not connected to AutoCount.</div><h2>Stock alerts</h2>${productTable(low)}`;
+ }else if(["Products","Inventory","Prices"].includes(page)){
+ const title=page==="Products"?"Product Master":page==="Inventory"?"Inventory":"Price Manager";
+ c.innerHTML=`<div class="topline"><div><h1>${title}</h1><div class="muted small">${page==="Prices"?"Manage cost and selling prices with dated history":page==="Inventory"?"Review stock balance and record stock movements":"Maintain unique item codes and product details"}</div></div><div class="tools"><input id="q" class="search" placeholder="Search item code / description / brand"><button class="primary" onclick="openProduct()">＋ Add Product</button></div></div>
+ <div class="filters"><select id="brandFilter"><option value="">All brands</option>${[...new Set(products.map(p=>p.brand).filter(Boolean))].sort().map(b=>`<option>${esc(b)}</option>`).join("")}</select><select id="stockFilter"><option value="">All stock statuses</option><option value="normal">In stock</option><option value="low">Low stock</option><option value="zero">Out of stock</option></select></div><div id="result">${productTable(products)}</div>`;
+ const filter=()=>{let q=document.getElementById("q").value.toLowerCase(),b=document.getElementById("brandFilter").value,s=document.getElementById("stockFilter").value;let a=products.filter(p=>(p.code+" "+p.description+" "+p.brand+" "+p.category).toLowerCase().includes(q)&&(!b||p.brand===b)&&(!s||(s==="zero"?p.stock===0:s==="low"?p.stock>0&&p.stock<=p.reorder:p.stock>p.reorder)));document.getElementById("result").innerHTML=productTable(a)};
+ ["q","brandFilter","stockFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="q"?"input":"change",filter));
+ }else if(page==="Movements"){
+ c.innerHTML=`<div class="topline"><div><h1>Stock Movements</h1><div class="muted small">Every stock-in, stock-out and adjustment is recorded</div></div><button class="primary" onclick="go('Inventory')">Manage Inventory</button></div>${movementTable()}`;
+ }else if(page==="Suppliers"){
+ let s=[...new Set(products.map(p=>p.supplier).filter(Boolean))].sort();
+ c.innerHTML=`<div class="topline"><h1>Suppliers Overview</h1></div><div class="note">Supplier directory is currently derived from product records. Supplier contacts, terms and multiple supplier-item codes can be added in the database-backed release.</div><div class="tablewrap"><table><thead><tr><th>SUPPLIER</th><th>PRODUCT COUNT</th><th>ITEM CODES</th></tr></thead><tbody>${s.map(x=>`<tr><td><b>${esc(x)}</b></td><td>${products.filter(p=>p.supplier===x).length}</td><td>${products.filter(p=>p.supplier===x).map(p=>esc(p.code)).join(", ")}</td></tr>`).join("")||'<tr><td colspan="3">No supplier records</td></tr>'}</tbody></table></div>`;
+ }else if(page==="Import"){
+ c.innerHTML=`<div class="topline"><h1>Import / Export</h1></div><div class="note">Import CSV files exported from Excel. Match existing records by ITEM CODE: existing item codes are updated; new item codes are added. Always export a backup before importing.</div><div class="tools"><input type="file" id="csvFile" accept=".csv,text/csv"><button class="primary" onclick="exportCSV()">Export Product CSV</button><button class="secondary" onclick="exportJSON()">Backup All Data (JSON)</button><button class="secondary" onclick="document.getElementById('templateLink').click()">Download CSV Template</button><a id="templateLink" hidden download="dentalhub-product-template.csv"></a></div><p class="muted small">Supported columns: ITEM CODE, ITEM DESCRIPTION, BRAND, CATEGORY, SUPPLIER, COST PRICE, SELLING PRICE, STOCK BALANCE, REORDER LEVEL, WAREHOUSE.</p><div id="importMsg"></div>`;
+ document.getElementById("csvFile").onchange=importCSV;
+ document.getElementById("templateLink").href=URL.createObjectURL(new Blob(["ITEM CODE,ITEM DESCRIPTION,BRAND,CATEGORY,SUPPLIER,COST PRICE,SELLING PRICE,STOCK BALANCE,REORDER LEVEL,WAREHOUSE\\n"],{type:"text/csv"}));
+ }
+}
+function movementTable(){if(!movements.length)return '<div class="empty">No stock movements recorded yet.</div>';return `<div class="tablewrap"><table><thead><tr><th>DATE</th><th>ITEM CODE</th><th>TYPE</th><th>QTY</th><th>BALANCE AFTER</th><th>REFERENCE</th><th>REMARKS</th><th>RECORDED BY</th></tr></thead><tbody>${[...movements].reverse().map(m=>`<tr><td>${esc(m.date)}</td><td><b>${esc(m.code)}</b></td><td>${esc(m.type)}</td><td>${m.qty}</td><td>${m.balance}</td><td>${esc(m.reference||"—")}</td><td>${esc(m.remarks||"—")}</td><td>${esc(m.by||"Office Admin")}</td></tr>`).join("")}</tbody></table></div>`}
+function openProduct(p){editingCode=p?.code||null;let f=document.getElementById("productForm");f.reset();document.getElementById("productTitle").textContent=editingCode?"Edit Product":"Add Product";if(p)Object.keys(p).forEach(k=>{if(f.elements[k])f.elements[k].value=p[k]});document.getElementById("productModal").style.display="flex"}
+function editProduct(code){let p=products.find(x=>x.code===decodeURIComponent(code));openProduct(p)}
+document.getElementById("productForm").onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));d.cost=Number(d.cost)||0;d.price=Number(d.price)||0;d.stock=Number(d.stock)||0;d.reorder=Number(d.reorder)||0;d.active=d.active==="true";if(editingCode){let old=products.find(p=>p.code===editingCode);d.stock=old.stock;products=products.map(p=>p.code===editingCode?d:p)}else{if(products.some(p=>p.code.toLowerCase()===d.code.toLowerCase()))return alert("ITEM CODE already exists. Item Code must be unique.");products.push(d)}save();closeModal("productModal");render()};
+function openStock(code){let p=products.find(x=>x.code===decodeURIComponent(code));let f=document.getElementById("stockForm");f.reset();f.elements.code.value=p.code;f.elements.date.value=today();document.getElementById("stockModal").style.display="flex"}
+document.getElementById("stockForm").onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),p=products.find(x=>x.code===d.code),qty=Number(d.qty),before=Number(p.stock);if(d.type==="OUT"&&qty>before)return alert("Insufficient stock. Current balance: "+before);let after=d.type==="IN"?before+qty:d.type==="OUT"?before-qty:qty;p.stock=after;movements.push({code:p.code,type:d.type==="ADJUST"?"ADJUST":d.type,qty:d.type==="ADJUST"?after-before:qty,balance:after,date:d.date,reference:d.reference,remarks:d.remarks,by:"Office Admin"});save();closeModal("stockModal");render()};
+function openPrice(code){let p=products.find(x=>x.code===decodeURIComponent(code)),f=document.getElementById("priceForm");f.reset();f.elements.code.value=p.code;f.elements.old.value=money(p.price);f.elements.price.value=p.price;f.elements.date.value=today();document.getElementById("priceModal").style.display="flex"}
+document.getElementById("priceForm").onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),p=products.find(x=>x.code===d.code),old=Number(p.price),next=Number(d.price);if(next===old)return alert("No price change detected.");priceHistory.push({code:p.code,oldPrice:old,newPrice:next,date:d.date,by:d.by,reason:d.reason});p.price=next;save();closeModal("priceModal");render();alert("Selling price updated and history saved.")};
+function priceHistoryTable(){if(!priceHistory.length)return '<div class="empty">No price changes recorded yet. Update a product selling price to create history.</div>';return `<div class="tablewrap"><table><thead><tr><th>DATE</th><th>ITEM CODE</th><th>OLD PRICE</th><th>NEW PRICE</th><th>CHANGE</th><th>UPDATED BY</th><th>REASON</th></tr></thead><tbody>${[...priceHistory].reverse().map(h=>`<tr><td>${esc(h.date)}</td><td><b>${esc(h.code)}</b></td><td>${money(h.oldPrice)}</td><td>${money(h.newPrice)}</td><td>${money(h.newPrice-h.oldPrice)}</td><td>${esc(h.by)}</td><td>${esc(h.reason||"—")}</td></tr>`).join("")}</tbody></table></div>`}
+function download(name,content,type){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function csvCell(x){return '"'+String(x??"").replace(/"/g,'""')+'"'}
+function exportCSV(){let heads=["ITEM CODE","ITEM DESCRIPTION","BRAND","CATEGORY","SUPPLIER","COST PRICE","SELLING PRICE","STOCK BALANCE","REORDER LEVEL","WAREHOUSE"];let rows=[heads,...products.map(p=>[p.code,p.description,p.brand,p.category,p.supplier,p.cost,p.price,p.stock,p.reorder,p.warehouse])];download("dentalhub-inventory-price.csv","\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv;charset=utf-8")}
+function exportJSON(){download("dentalhub-backup.json",JSON.stringify({products,movements,priceHistory},null,2),"application/json")}
+function parseCSV(text){let rows=[],row=[],v="",q=false;for(let i=0;i<text.length;i++){let c=text[i],n=text[i+1];if(c==='"'&&q&&n==='"'){v+='"';i++}else if(c==='"'){q=!q}else if(c===','&&!q){row.push(v);v=""}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v=""}else v+=c}row.push(v);if(row.some(x=>x.trim()))rows.push(row);return rows}
+function importCSV(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{let rows=parseCSV(r.result.replace(/^\ufeff/,""));if(rows.length<2)return alert("CSV has no data rows.");let h=rows.shift().map(x=>x.trim().toUpperCase()),idx=(...names)=>h.findIndex(x=>names.includes(x));let ci=idx("ITEM CODE","CODE"),di=idx("ITEM DESCRIPTION","DESCRIPTION");if(ci<0||di<0)return alert("Required headers: ITEM CODE and ITEM DESCRIPTION.");let added=0,updated=0,skipped=0;for(let a of rows){let code=(a[ci]||"").trim();if(!code){skipped++;continue}let get=(...names)=>{let i=idx(...names);return i<0?"":a[i]??""};let d={code,description:get("ITEM DESCRIPTION","DESCRIPTION"),brand:get("BRAND"),category:get("CATEGORY"),supplier:get("SUPPLIER"),cost:Number(get("COST PRICE","COST"))||0,price:Number(get("SELLING PRICE","SALE PRICE","PRICE"))||0,stock:Number(get("STOCK BALANCE","STOCK"))||0,reorder:Number(get("REORDER LEVEL","REORDER"))||0,warehouse:get("WAREHOUSE")||"Main Warehouse",active:true};let n=products.findIndex(p=>p.code.toLowerCase()===code.toLowerCase());if(n>=0){d.stock=products[n].stock;products[n]={...products[n],...d};updated++}else{products.push(d);added++}}save();document.getElementById("importMsg").innerHTML=`<div class="note">Import complete: ${added} added · ${updated} updated · ${skipped} skipped. Existing stock balances were preserved; use Stock Movements to change stock.</div>`;e.target.value=""};r.readAsText(file,"UTF-8")}
+render();
+</script>
+</body></html>
